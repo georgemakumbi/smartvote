@@ -11,25 +11,46 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('otp_verifications', function (Blueprint $table) {
+        if (! Schema::hasTable('student_registries') && Schema::hasTable('student_registry')) {
+            Schema::rename('student_registry', 'student_registries');
+        }
 
-            $table->id();
+        if (! Schema::hasTable('otp_verifications')) {
+            Schema::create('otp_verifications', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('student_registry_id')
+                    ->unique()
+                    ->constrained()
+                    ->cascadeOnDelete();
+                $table->string('code_hash');
+                $table->unsignedTinyInteger('attempts')->default(0);
+                $table->timestamp('expires_at');
+                $table->timestamps();
+            });
 
-            $table->foreignId('student_registry_id')
-                ->unique()
-                ->constrained()
-                ->cascadeOnDelete();
+            return;
+        }
 
-            $table->string('code_hash');
+        if (! Schema::hasIndex('otp_verifications', ['student_registry_id'], 'unique')) {
+            Schema::table('otp_verifications', function (Blueprint $table) {
+                $table->unique('student_registry_id');
+            });
+        }
 
-            $table->unsignedTinyInteger('attempts')
-                ->default(0);
+        $hasStudentRegistryForeignKey = collect(Schema::getForeignKeys('otp_verifications'))
+            ->contains(fn (array $foreignKey): bool => $foreignKey['columns'] === ['student_registry_id']
+                && $foreignKey['foreign_table'] === 'student_registries'
+                && $foreignKey['foreign_columns'] === ['id']
+                && $foreignKey['on_delete'] === 'cascade');
 
-            $table->timestamp('expires_at');
-
-            $table->timestamps();
-
-        });
+        if (! $hasStudentRegistryForeignKey) {
+            Schema::table('otp_verifications', function (Blueprint $table) {
+                $table->foreign('student_registry_id')
+                    ->references('id')
+                    ->on('student_registries')
+                    ->cascadeOnDelete();
+            });
+        }
     }
 
     /**

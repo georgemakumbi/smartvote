@@ -1,20 +1,39 @@
-<x-layouts::app :title="__('Dashboard')">
-    <livewire:pages::teams.pending-invitations-modal />
+<!DOCTYPE html>
+<html>
 
-    <div class="flex h-full w-full flex-1 flex-col gap-4 rounded-xl">
-        <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-                <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
-            </div>
-            <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-                <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
-            </div>
-            <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-                <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
-            </div>
-        </div>
-        <div class="relative h-full flex-1 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
-        </div>
-    </div>
-</x-layouts::app>
+<head>
+    <title>Student Dashboard</title>
+</head>
+
+<body>
+
+    <h1>Welcome to Kyambogo Online Voting System</h1>
+
+    <h2>
+        Hello, {{ auth()->user()->name }}
+    </h2>
+
+    <p>
+        Registration Number:
+
+        {{ auth()->user()->student_number }}
+    </p>
+
+    <p>
+        Your account has been verified successfully.
+    </p>
+
+    <form method="POST"
+          action="{{ route('student.logout') }}">
+
+        @csrf
+
+        <button type="submit">
+            Logout
+        </button>
+
+    </form>
+
+</body>
+
+</html>
